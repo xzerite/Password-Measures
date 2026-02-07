@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecurePass Pro - Password Security Dashboard</title>
+    <link href="https://cdn.tailwindcss.com" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e1b4b;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, #6366f1, #8b5cf6, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .strength-meter {
+            height: 12px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+        
+        .strength-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: all 0.5s ease;
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .rotate-animation {
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .glow {
+            box-shadow: 0 0 40px rgba(99, 102, 241, 0.3);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .app-card {
+            transition: all 0.3s ease;
+        }
+        
+        .app-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .password-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .password-input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+            outline: none;
+        }
+        
+        .stat-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: scale(1.02);
+        }
+        
+        .advice-card {
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+        }
+        
+        .advice-card:hover {
+            transform: translateX(10px);
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .social-icon {
+            transition: all 0.3s ease;
+        }
+        
+        .social-icon:hover {
+            transform: translateY(-5px) scale(1.1);
+        }
+        
+        .typing-effect {
+            overflow: hidden;
+            white-space: nowrap;
+            animation: typing 3s steps(30) infinite;
+        }
+        
+        @keyframes typing {
+            0%, 100% { width: 0; }
+            50% { width: 100%; }
+        }
+        
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        
+        .scroll-indicator {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 15px;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .shield-icon {
+            filter: drop-shadow(0 0 20px rgba(99, 102, 241, 0.5));
+        }
+
+        .criteria-item {
+            transition: all 0.3s ease;
+        }
+
+        .criteria-item.valid {
+            color: #10b981;
+        }
+
+        .criteria-item.invalid {
+            color: #ef4444;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            transition: all 0.3s ease;
+        }
+
+        .generate-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .copy-notification {
+            animation: fadeInOut 2s ease;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; transform: translateY(10px); }
+            20%, 80% { opacity: 1; transform: translateY(0); }
+        }
+
+        .breach-alert {
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -20px;
+            top: 50%;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #6366f1;
+            transform: translateY(-50%);
+        }
+
+        .chart-bar {
+            transition: height 0.5s ease;
+        }
+
+        .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .tooltip-trigger:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="text-white overflow-x-hidden">
+    <!-- Floating Particles Background -->
+    <div id="particles" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-card mx-4 mt-4 px-6 py-4">
+        <div class="flex items-center justify-between max-w-7xl mx-auto">
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <svg class="w-12 h-12 shield-icon float-animation" viewBox="0 0 100 100">
+                        <defs>
+                            <linearGradient id="shieldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#6366f1"/>
+                                <stop offset="100%" style="stop-color:#a855f7"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M50 5 L90 20 L90 50 C90 75 70 90 50 95 C30 90 10 75 10 50 L10 20 Z" 
+                              fill="url(#shieldGradient)" stroke="white" stroke-width="2"/>
+                        <path d="M35 50 L45 60 L65 40" stroke="white" stroke-width="6" fill="none" 
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold gradient-text">SecurePass Pro</h1>
+                    <p class="text-xs text-gray-400">Your Security Guardian</p>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#dashboard" class="nav-link text-white hover:text-purple-400">Dashboard</a>
+                <a href="#analyzer" class="nav-link text-white hover:text-purple-400">Analyzer</a>
+                <a href="#apps" class="nav-link text-white hover:text-purple-400">Apps</a>
+                <a href="#advice" class="nav-link text-white hover:text-purple-400">Advice</a>
+                <a href="#resources" class="nav-link text-white hover:text-purple-400">Resources</a>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <button id="themeToggle" class="p-2 rounded-full hover:bg-white/10 transition">
+                    <i class="fas fa-moon text-xl"></i>
+                </button>
+                <button class="hidden md:block px-6 py-2 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full font-semibold hover:opacity-90 transition">
+                    Get Started
+                </button>
+                <button id="mobileMenu" class="md:hidden p-2">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileNav" class="fixed inset-0 z-40 bg-black/90 hidden">
+        <div class="flex flex-col items-center justify-center h-full gap-8 text-2xl">
+            <a href="#dashboard" class="nav-link" onclick="closeMobileMenu()">Dashboard</a>
+            <a href="#analyzer" class="nav-link" onclick="closeMobileMenu()">Analyzer</a>
+            <a href="#apps" class="nav-link" onclick="closeMobileMenu()">Apps</a>
+            <a href="#advice" class="nav-link" onclick="closeMobileMenu()">Advice</a>
+            <a href="#resources" class="nav-link" onclick="closeMobileMenu()">Resources</a>
+            <button onclick="closeMobileMenu()" class="mt-8 text-gray-400">
+                <i class="fas fa-times text-3xl"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="min-h-screen flex items-center justify-center px-4 pt-24">
+        <div class="max-w-6xl mx-auto text-center">
+            <div class="mb-8">
+                <span class="inline-block px-4 py-2 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-full text-sm font-medium border border-indigo-500/30 mb-6">
+                    <i class="fas fa-shield-halved mr-2"></i> Trusted by 1M+ Users Worldwide
+                </span>
+            </div>
+            
+            <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
+                Protect Your Digital Life with
+                <span class="gradient-text"> Advanced Security</span>
+            </h1>
+            
+            <p class="text-lg md:text-xl text-gray-300 max-w-3xl mx-auto mb-10">
+                Analyze, strengthen, and manage your passwords across all applications. 
+                Get real-time security insights and personalized recommendations.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+                <a href="#analyzer" class="px-8 py-4 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full font-semibold text-lg hover:opacity-90 transition pulse-animation">
+                    <i class="fas fa-rocket mr-2"></i> Start Analysis
+                </a>
+                <a href="#resources" class="px-8 py-4 glass-card font-semibold text-lg hover:bg-white/20 transition">
+                    <i class="fas fa-play-circle mr-2"></i> Watch Demo
+                </a>
+            </div>
+            
+            <!-- Animated Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+                <div class="stat-card glass-card p-6 rounded-2xl">
+                    <div class="text-3xl md:text-4xl font-bold gradient-text mb-2" id="stat1">0</div>
+                    <div class="text-gray-400 text-sm">Passwords Analyzed</div>
+                </div>
+                <div class="stat-card glass-card p-6 rounded-2xl">
+                    <div class="text-3xl md:text-4xl font-bold gradient-text mb-2" id="stat2">0</div>
+                    <div class="text-gray-400 text-sm">Threats Detected</div>
+                </div>
+                <div class="stat-card glass-card p-6 rounded-2xl">
+                    <div class="text-3xl md:text-4xl font-bold gradient-text mb-2" id="stat3">0%</div>
+                    <div class="text-gray-400 text-sm">Security Score</div>
+                </div>
+                <div class="stat-card glass-card p-6 rounded-2xl">
+                    <div class="text-3xl md:text-4xl font-bold gradient-text mb-2" id="stat4">0</div>
+                    <div class="text-gray-400 text-sm">Apps Protected</div>
+                </div>
+            </div>
+            
+            <div class="mt-16 scroll-indicator">
+                <i class="fas fa-chevron-down text-2xl text-gray-400"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4">
+                    <i class="fas fa-chart-line gradient-text mr-3"></i>
+                    Security Dashboard
+                </h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">
+                    Get a comprehensive overview of your password security status across all platforms
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Overall Security Score -->
+                <div class="lg:col-span-1 glass-card p-8 rounded-2xl glow">
+                    <h3 class="text-xl font-semibold mb-6">Overall Security Score</h3>
+                    <div class="flex justify-center">
+                        <div class="relative">
+                            <svg class="w-48 h-48 progress-ring">
+                                <circle cx="96" cy="96" r="80" stroke="rgba(255,255,255,0.1)" stroke-width="12" fill="none"/>
+                                <circle id="scoreCircle" cx="96" cy="96" r="80" stroke="url(#scoreGradient)" stroke-width="12" fill="none"
+                                        stroke-dasharray="502" stroke-dashoffset="502" stroke-linecap="round"/>
+                                <defs>
+                                    <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" style="stop-color:#10b981"/>
+                                        <stop offset="100%" style="stop-color:#6366f1"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="scoreValue" class="text-5xl font-bold">0</span>
+                                <span class="text-gray-400">out of 100</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 grid grid-cols-3 gap-4 text-center">
+                        <div>
+                            <div class="text-2xl font-bold text-green-400">12</div>
+                            <div class="text-xs text-gray-400">Strong</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-yellow-400">5</div>
+                            <div class="text-xs text-gray-400">Medium</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-red-400">3</div>
+                            <div class="text-xs text-gray-400">Weak</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Password Strength Distribution -->
+                <div class="lg:col-span-2 glass-card p-8 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-6">Password Strength Distribution</h3>
+                    <div class="flex items-end justify-around h-64 gap-4">
+                        <div class="flex flex-col items-center">
+                            <div class="chart-bar w-16 bg-gradient-to-t from-red-500 to-red-400 rounded-t-lg" style="height: 30%"></div>
+                            <span class="mt-2 text-sm text-gray-400">Very Weak</span>
+                            <span class="text-lg font-bold">15%</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="chart-bar w-16 bg-gradient-to-t from-orange-500 to-orange-400 rounded-t-lg" style="height: 45%"></div>
+                            <span class="mt-2 text-sm text-gray-400">Weak</span>
+                            <span class="text-lg font-bold">20%</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="chart-bar w-16 bg-gradient-to-t from-yellow-500 to-yellow-400 rounded-t-lg" style="height: 60%"></div>
+                            <span class="mt-2 text-sm text-gray-400">Medium</span>
+                            <span class="text-lg font-bold">25%</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="chart-bar w-16 bg-gradient-to-t from-green-500 to-green-400 rounded-t-lg" style="height: 80%"></div>
+                            <span class="mt-2 text-sm text-gray-400">Strong</span>
+                            <span class="text-lg font-bold">30%</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="chart-bar w-16 bg-gradient-to-t from-indigo-500 to-purple-400 rounded-t-lg" style="height: 100%"></div>
+                            <span class="mt-2 text-sm text-gray-400">Very Strong</span>
+                            <span class="text-lg font-bold">10%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Security Alerts -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-red-500">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-red-500/20 rounded-full flex items-center justify-center">
+                            <i class="fas fa-exclamation-triangle text-red-500 text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold">3</div>
+                            <div class="text-sm text-gray-400">Critical Alerts</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-yellow-500">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-yellow-500/20 rounded-full flex items-center justify-center">
+                            <i class="fas fa-clock text-yellow-500 text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold">7</div>
+                            <div class="text-sm text-gray-400">Passwords Expiring</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-blue-500">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center">
+                            <i class="fas fa-sync text-blue-500 text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold">12</div>
+                            <div class="text-sm text-gray-400">Reused Passwords</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-green-500">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center">
+                            <i class="fas fa-shield-halved text-green-500 text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold">85%</div>
+                            <div class="text-sm text-gray-400">2FA Enabled</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Password Analyzer Section -->
+    <section id="analyzer" class="py-20 px-4 bg-gradient-to-b from-transparent via-indigo-900/20 to-transparent">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4">
+                    <i class="fas fa-search gradient-text mr-3"></i>
+                    Password Analyzer
+                </h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">
+                    Test your password strength instantly and get detailed security recommendations
+                </p>
+            </div>
+            
+            <div class="glass-card p-8 rounded-3xl glow">
+                <!-- Password Input -->
+                <div class="relative mb-8">
+                    <input type="password" id="passwordInput" 
+                           class="password-input w-full px-6 py-5 rounded-2xl text-xl text-white placeholder-gray-500"
+                           placeholder="Enter your password to analyze...">
+                    <button id="togglePassword" class="absolute right-4 top-1/2 -translate-y-1/2 p-3 hover:bg-white/10 rounded-full transition">
+                        <i class="fas fa-eye text-gray-400 text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- Strength Meter -->
+                <div class="mb-8">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-gray-400">Password Strength</span>
+                        <span id="strengthText" class="font-semibold">Enter a password</span>
+                    </div>
+                    <div class="strength-meter">
+                        <div id="strengthBar" class="strength-fill" style="width: 0%; background: #6b7280;"></div>
+                    </div>
+                </div>
+                
+                <!-- Time to Crack -->
+                <div class="glass-card p-6 rounded-2xl mb-8 text-center">
+                    <p class="text-gray-400 mb-2">Estimated Time to Crack</p>
+                    <p id="crackTime" class="text-3xl font-bold gradient-text">---</p>
+                </div>
+                
+                <!-- Criteria Checklist -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <div id="criteria-length" class="criteria-item flex items-center gap-3 p-4 glass-card rounded-xl invalid">
+                        <i class="fas fa-circle text-xs"></i>
+                        <span>Minimum 12 characters</span>
+                    </div>
+                    <div id="criteria-uppercase" class="criteria-item flex items-center gap-3 p-4 glass-card rounded-xl invalid">
+                        <i class="fas fa-circle text-xs"></i>
+                        <span>Uppercase letters (A-Z)</span>
+                    </div>
+                    <div id="criteria-lowercase" class="criteria-item flex items-center gap-3 p-4 glass-card rounded-xl invalid">
+                        <i class="fas fa-circle text-xs"></i>
+                        <span>Lowercase letters (a-z)</span>
+                    </div>
+                    <div id="criteria-numbers" class="criteria-item flex items-center gap-3 p-4 glass-card rounded-xl invalid">
+                        <i class="fas fa-circle text-xs"></i>
+                        <span>Numbers (0-9)</span>
+                    </div>
+                    <div id="criteria-special" class="criteria-item flex items-center gap-3 p-4 glass-card rounded-xl invalid">
+                        <i class="fas fa-circle text-xs"></i>
+                        <span>Special characters (!@#$%)</span>
+                    </div>
+                    <div id="criteria-common" class="criteria-item flex items-center gap-3 p-4 glass-card rounded-xl invalid">
+                        <i class="fas fa-circle text-xs"></i>
+                        <span>Not a common password</span>
+                    </div>
+                </div>
+                
+                <!-- Password Generator -->
+                <div class="border-t border-white/10 pt-8">
+                    <h3 class="text-xl font-semibold mb-6 text-center">
+                        <i class="fas fa-wand-magic-sparkles mr-2"></i>
+                        Generate Strong Password
+                    </h3>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="genUppercase" checked class="w-5 h-5 accent-indigo-500">
+                            <span class="text-sm">Uppercase</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="genLowercase" checked class="w-5 h-5 accent-indigo-500">
+                            <span class="text-sm">Lowercase</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="genNumbers" checked class="w-5 h-5 accent-indigo-500">
+                            <span class="text-sm">Numbers</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="genSpecial" checked class="w-5 h-5 accent-indigo-500">
+                            <span class="text-sm">Special</span>
+                        </label>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <div class="flex justify-between mb-2">
+                            <span class="text-gray-400">Password Length</span>
+                            <span id="lengthValue" class="font-semibold">16</span>
+                        </div>
+                        <input type="range" id="passwordLength" min="8" max="32" value="16" 
+                               class="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                    </div>
+                    
+                    <div class="flex gap-4">
+                        <button id="generateBtn" class="generate-btn flex-1 py-4 rounded-xl font-semibold text-lg">
+                            <i class="fas fa-sync mr-2"></i> Generate
+                        </button>
+                        <button id="copyBtn" class="px-6 py-4 glass-card rounded-xl font-semibold hover:bg-white/20 transition">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    
+                    <div id="generatedPassword" class="mt-4 p-4 glass-card rounded-xl text-center font-mono text-lg hidden">
+                        <span id="genPasswordText"></span>
+                    </div>
+                    
+                    <div id="copyNotification" class="hidden mt-4 text-center text-green-400 copy-notification">
+                        <i class="fas fa-check-circle mr-2"></i> Password copied to clipboard!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Apps Section -->
+    <section id="apps" class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4">
+                    <i class="fas fa-grid gradient-text mr-3"></i>
+                    Your Protected Apps
+                </h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">
+                    Monitor password security across all your favorite applications
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- App Cards -->
+                <div class="app-card glass-card p-6 rounded-2xl text-center cursor-pointer">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center">
+                        <i class="fab fa-facebook-f text-3xl"></i>
+                    </div>
+                    <h4 class="font-semibold mb-2">Facebook</h4>
+                    <div class="flex items-center justify-center gap-2 text-green-400">
+                        <i class="fas fa-shield-check"></i>
+                        <span class="text-sm">Strong</span>
+                    </div>
+                    <div class="mt-4 strength-meter">
+                        <div class="strength-fill bg-green-500" style="width: 90%"></div>
+                    </div>
+                </div>
+                
+                <div class="app-card glass-card p-6 rounded-2xl text-center cursor-pointer">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-pink-500 to-purple-600 rounded-2xl flex items-center justify-center">
+                        <i class="fab fa-instagram text-3xl"></i>
+                    </div>
+                    <h4 class="font-semibold mb-2">Instagram</h4>
+                    <div class="flex items-center justify-center gap-2 text-yellow-400">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span class="text-sm">Medium</span>
+                    </div>
+                    <div class="mt-4 strength-meter">
+                        <div class="strength-fill bg-yellow-500" style="width: 60%"></div>
+                    </div>
+                </div>
+                
+                <div class="app-card glass-card p-6 rounded-2xl text-center cursor-pointer">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-sky-400 to-sky-500 rounded-2xl flex items-center justify-center">
+                        <i class="fab fa-twitter text-3xl"></i>
+                    </div>
+                    <h4 class="font-semibold mb-2">Twitter/X</h4>
+                    <div class="flex items-center justify-center gap-2 text-green-400">
+                        <i class="fas fa-shield-check"></i>
+                        <span class="text-sm">Strong</span>
+                    </div>
+                    <div class="mt-4 strength-meter">
+                        <div class="strength-fill bg-green-500" style="width: 85%"></div>
+                    </div>
+                </div>
+                
+                <div class="app-card glass-card p-6 rounded-2xl text-center cursor-pointer">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-red-500 to-red-600 rounded-2xl flex items-center justify-center">
+                        <i class="fab fa-google text-3xl"></i>
+                    </div>
+                    <h4 class="font-semibold mb-2">Google</h4>
+                    <div class="flex items-center justify-center gap-2 text-green-400">
+                        <i class="fas fa-shield-check"></i>
+                        <span class="text-sm">Strong</span>
+                    </div>
+                    <div class="mt-4 strength-meter">
+                        <div class="strength-fill bg-green-500" style="width: 95%"></div>
+                    </div>
+                </div>
+                
+                <div class="app-card glass-card p-6 rounded-2xl text-center cursor-pointer">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center">
+                        <i class="fab fa-spotify text-3xl"></i>
+                    </div>
+                    <h4 class="font-semibold mb-2">Spotify</h4>
+                    <div class="flex items-center justify-center gap-2 text-red-400">
+                        <i class="fas fa-times-circle"></i>
+                        <span class="text-sm">Weak</span>
+                    </div>
+                    <div class="mt-4 strength-meter">
+                        <div class="strength-fill bg-red-500" style="width: 30%"></div>
+                    </div>
+                </div>
+                
+                <div class="app-card glass-card p-6 rounded-2xl text-center cursor-pointer">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl flex items-center justify-center">
+                        <i class="fab fa-amazon text-3xl"></i>
+                    </div>
+                    <h4 class="font-semibold mb-2">Amazon</h4>
+                    <div class="flex items-center justify-center gap-2 text-green-400">
+                        <i class="fas fa-shield-check"></i>
+                        <span class="text-sm">Strong</span>
+                    </div>
+                    <div class="mt-4 strength-meter">
+                        <div class="strength-fill bg-green-500" style="width: 88%"></div>
+                    </div>
+                </div>
+                
+                <div class="app-card glass-card p-6 rounded-2xl text-center cursor-pointer">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl flex items-center justify-center">
+                        <i class="fab fa-linkedin-in text-3xl"></i>
+                    </div>
+                    <h4 class="font-semibold mb-2">LinkedIn</h4>
+                    <div class="flex items-center justify-center gap-2 text-yellow-400">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span class="text-sm">Medium</span>
+                    </div>
+                    <div class="mt-4 strength-meter">
+                        <div class="strength-fill bg-yellow-500" style="width: 55%"></div>
+                    </div>
+                </div>
+                
+                <div class="app-card glass-card p-6 rounded-2xl text-center cursor-pointer">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-red-600 to-red-700 rounded-2xl flex items-center justify-center">
+                        <i class="fab fa-netflix text-3xl"></i>
+                    </div>
+                    <h4 class="font-semibold mb-2">Netflix</h4>
+                    <div class="flex items-center justify-center gap-2 text-green-400">
+                        <i class="fas fa-shield-check"></i>
+                        <span class="text-sm">Strong</span>
+                    </div>
+                    <div class="mt-4 strength-meter">
+                        <div class="strength-fill bg-green-500" style="width: 92%"></div>
+                    </div>
+                </div>
+                
+                <div class="app-card glass-card p-6 rounded-2xl text-center cursor-pointer">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center">
+                        <i class="fab fa-twitch text-3xl"></i>
+                    </div>
+                    <h4 class="font-semibold mb-2">Twitch</h4>
+                    <div class="flex items-center justify-center gap-2 text-yellow-400">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span class="text-sm">Medium</span>
+                    </div>
+                    <div class="mt-4 strength-meter">
+                        <div class="strength-fill bg-yellow-500" style="width: 65%"></div>
+                    </div>
+                </div>
+                
+                <div class="app-card glass-card p-6 rounded-2xl text-center cursor-pointer">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-2xl flex items-center justify-center">
+                        <i class="fab fa-discord text-3xl"></i>
+                    </div>
+                    <h4 class="font-semibold mb-2">Discord</h4>
+                    <div class="flex items-center justify-center gap-2 text-green-400">
+                        <i class="fas fa-shield-check"></i>
+                        <span class="text-sm">Strong</span>
+                    </div>
+                    <div class="mt-4 strength-meter">
+                        <div class="strength-fill bg-green-500" style="width: 87%"></div>
+                    </div>
+                </div>
+                
+                <div class="app-card glass-card p-6 rounded-2xl text-center cursor-pointer">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-blue-400 to-blue-500 rounded-2xl flex items-center justify-center">
+                        <i class="fab fa-paypal text-3xl"></i>
+                    </div>
+                    <h4 class="font-semibold mb-2">PayPal</h4>
+                    <div class="flex items-center justify-center gap-2 text-green-400">
+                        <i class="fas fa-shield-check"></i>
+                        <span class="text-sm">Strong</span>
+                    </div>
+                    <div class="mt-4 strength-meter">
+                        <div class="strength-fill bg-green-500" style="width: 94%"></div>
+                    </div>
+                </div>
+                
+                <div class="app-card glass-card p-6 rounded-2xl text-center cursor-pointer border-2 border-dashed border-white/20 hover:border-indigo-500">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-white/10 rounded-2xl flex items-center justify-center">
+                        <i class="fas fa-plus text-3xl text-gray-400"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-400">Add New App</h4>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security Advice Section -->
+    <section id="advice" class="py-20 px-4 bg-gradient-to-b from-transparent via-purple-900/20 to-transparent">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4">
+                    <i class="fas fa-lightbulb gradient-text mr-3"></i>
+                    Security Advice & Tips
+                </h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">
+                    Expert recommendations to strengthen your digital security posture
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                <div class="advice-card glass-card p-6 rounded-2xl border-green-500">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-check text-green-500 text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-lg mb-2">Use a Password Manager</h4>
+                            <p class="text-gray-400">Store all your passwords securely in one encrypted vault. Never write passwords down or store them in plain text.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="advice-card glass-card p-6 rounded-2xl border-blue-500">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-mobile-screen text-blue-500 text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-lg mb-2">Enable Two-Factor Authentication</h4>
+                            <p class="text-gray-400">Add an extra layer of security by requiring a second form of verification beyond your password.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="advice-card glass-card p-6 rounded-2xl border-purple-500">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-purple-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-fingerprint text-purple-500 text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-lg mb-2">Create Unique Passwords</h4>
+                            <p class="text-gray-400">Never reuse passwords across different accounts. Each account should have its own unique, strong password.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="advice-card glass-card p-6 rounded-2xl border-yellow-500">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-yellow-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-clock-rotate-left text-yellow-500 text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-lg mb-2">Update Passwords Regularly</h4>
+                            <p class="text-gray-400">Change your passwords every 3-6 months, especially for critical accounts like banking and email.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="advice-card glass-card p-6 rounded-2xl border-red-500">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-red-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-fish text-red-500 text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-lg mb-2">Watch Out for Phishing</h4>
+                            <p class="text-gray-400">Be cautious of emails or messages asking for password information. Legitimate companies never request passwords.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="advice-card glass-card p-6 rounded-2xl border-indigo-500">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-indigo-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-database text-indigo-500 text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-lg mb-2">Check for Data Breaches</h4>
+                            <p class="text-gray-400">Regularly check if your accounts have been compromised in known data breaches and update passwords immediately.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Tips Carousel -->
+            <div class="glass-card p-8 rounded-3xl">
+                <h3 class="text-xl font-semibold mb-6 text-center">
+                    <i class="fas fa-bolt mr-2 text-yellow-400"></i>
+                    Quick Security Tips
+                </h3>
+                <div id="tipsCarousel" class="overflow-hidden">
+                    <div class="flex transition-transform duration-500" id="tipsSlider">
+                        <div class="min-w-full px-4">
+                            <div class="text-center">
+                                <div class="text-6xl mb-4">🔐</div>
+                                <p class="text-lg">"A strong password is like a good lock - it keeps the bad guys out!"</p>
+                            </div>
+                        </div>
+                        <div class="min-w-full px-4">
+                            <div class="text-center">
+                                <div class="text-6xl mb-4">🎲</div>
+                                <p class="text-lg">"Use passphrases instead of passwords - they're longer and easier to remember!"</p>
+                            </div>
+                        </div>
+                        <div class="min-w-full px-4">
+                            <div class="text-center">
+                                <div class="text-6xl mb-4">🛡️</div>
+                                <p class="text-lg">"Enable 2FA wherever possible - it's your digital bodyguard!"</p>
+                            </div>
+                        </div>
+                        <div class="min-w-full px-4">
+                            <div class="text-center">
+                                <div class="text-6xl mb-4">🔄</div>
+                                <p class="text-lg">"Never share your passwords - not even with friends or family!"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-center gap-2 mt-6">
+                    <button class="tip-dot w-3 h-3 rounded-full bg-indigo-500" data-index="0"></button>
+                    <button class="tip-dot w-3 h-3 rounded-full bg-white/30" data-index="1"></button>
+                    <button class="tip-dot w-3 h-3 rounded-full bg-white/30" data-index="2"></button>
+                    <button class="tip-dot w-3 h-3 rounded-full bg-white/30" data-index="3"></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Resources Section (Videos) -->
+    <section id="resources" class="py-20 px-4">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4">
+                    <i class="fas fa-graduation-cap gradient-text mr-3"></i>
+                    Learning Resources
+                </h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">
+                    Watch educational videos and learn how to protect yourself online
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                <!-- Video Placeholders with Animated Previews -->
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="relative aspect-video bg-gradient-to-br from-indigo-900 to-purple-900 flex items-center justify-center">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-white/20 rounded-full flex items-center justify-center pulse-animation cursor-pointer hover:bg-white/30 transition">
+                                <i class="fas fa-play text-3xl ml-1"></i>
+                            </div>
+                            <p class="text-sm text-gray-300">Click to play</p>
+                        </div>
+                        <div class="absolute inset-0 flex items-center justify-center opacity-20">
+                            <svg class="w-64 h-64 rotate-animation" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" stroke="white" stroke-width="0.5" fill="none" stroke-dasharray="5,5"/>
+                                <circle cx="50" cy="50" r="35" stroke="white" stroke-width="0.5" fill="none" stroke-dasharray="3,3"/>
+                                <circle cx="50" cy="50" r="25" stroke="white" stroke-width="0.5" fill="none"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-semibold text-lg mb-2">Password Security 101</h4>
+                        <p class="text-gray-400 text-sm mb-4">Learn the fundamentals of creating and managing secure passwords.</p>
+                        <div class="flex items-center gap-4 text-sm text-gray-500">
+                            <span><i class="fas fa-clock mr-1"></i> 12:34</span>
+                            <span><i class="fas fa-eye mr-1"></i> 45.2K views</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="relative aspect-video bg-gradient-to-br from-green-900 to-teal-900 flex items-center justify-center">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-white/20 rounded-full flex items-center justify-center pulse-animation cursor-pointer hover:bg-white/30 transition">
+                                <i class="fas fa-play text-3xl ml-1"></i>
+                            </div>
+                            <p class="text-sm text-gray-300">Click to play</p>
+                        </div>
+                        <div class="absolute top-4 left-4 px-3 py-1 bg-green-500 rounded-full text-xs font-semibold">
+                            NEW
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-semibold text-lg mb-2">Two-Factor Authentication Explained</h4>
+                        <p class="text-gray-400 text-sm mb-4">Understand how 2FA works and why it's essential for your security.</p>
+                        <div class="flex items-center gap-4 text-sm text-gray-500">
+                            <span><i class="fas fa-clock mr-1"></i> 8:45</span>
+                            <span><i class="fas fa-eye mr-1"></i> 32.1K views</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="relative aspect-video bg-gradient-to-br from-red-900 to-orange-900 flex items-center justify-center">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-white/20 rounded-full flex items-center justify-center pulse-animation cursor-pointer hover:bg-white/30 transition">
+                                <i class="fas fa-play text-3xl ml-1"></i>
+                            </div>
+                            <p class="text-sm text-gray-300">Click to play</p>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-semibold text-lg mb-2">Phishing Attacks: How to Spot Them</h4>
+                        <p class="text-gray-400 text-sm mb-4">Learn to identify and avoid common phishing scams and social engineering.</p>
+                        <div class="flex items-center gap-4 text-sm text-gray-500">
+                            <span><i class="fas fa-clock mr-1"></i> 15:20</span>
+                            <span><i class="fas fa-eye mr-1"></i> 67.8K views</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="relative aspect-video bg-gradient-to-br from-blue-900 to-cyan-900 flex items-center justify-center">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-white/20 rounded-full flex items-center justify-center pulse-animation cursor-pointer hover:bg-white/30 transition">
+                                <i class="fas fa-play text-3xl ml-1"></i>
+                            </div>
+                            <p class="text-sm text-gray-300">Click to play</p>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-semibold text-lg mb-2">Password Managers Compared</h4>
+                        <p class="text-gray-400 text-sm mb-4">A comprehensive comparison of the best password managers available today.</p>
+                        <div class="flex items-center gap-4 text-sm text-gray-500">
+                            <span><i class="fas fa-clock mr-1"></i> 20:15</span>
+                            <span><i class="fas fa-eye mr-1"></i> 89.3K views</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Infographic Section -->
+            <div class="glass-card p-8 rounded-3xl">
+                <h3 class="text-2xl font-bold text-center mb-8">
+                    <i class="fas fa-chart-pie gradient-text mr-2"></i>
+                    Password Security Infographic
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center">
+                        <div class="relative w-32 h-32 mx-auto mb-4">
+                            <svg class="w-full h-full" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" stroke="rgba(255,255,255,0.1)" stroke-width="8" fill="none"/>
+                                <circle cx="50" cy="50" r="45" stroke="#ef4444" stroke-width="8" fill="none"
+                                        stroke-dasharray="212" stroke-dashoffset="42" stroke-linecap="round"
+                                        style="transform: rotate(-90deg); transform-origin: center;"/>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-2xl font-bold">81%</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-400">of data breaches are caused by weak passwords</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="relative w-32 h-32 mx-auto mb-4">
+                            <svg class="w-full h-full" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" stroke="rgba(255,255,255,0.1)" stroke-width="8" fill="none"/>
+                                <circle cx="50" cy="50" r="45" stroke="#f59e0b" stroke-width="8" fill="none"
+                                        stroke-dasharray="212" stroke-dashoffset="85" stroke-linecap="round"
+                                        style="transform: rotate(-90deg); transform-origin: center;"/>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-2xl font-bold">60%</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-400">of people reuse passwords across multiple sites</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="relative w-32 h-32 mx-auto mb-4">
+                            <svg class="w-full h-full" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" stroke="rgba(255,255,255,0.1)" stroke-width="8" fill="none"/>
+                                <circle cx="50" cy="50" r="45" stroke="#10b981" stroke-width="8" fill="none"
+                                        stroke-dasharray="212" stroke-dashoffset="169" stroke-linecap="round"
+                                        style="transform: rotate(-90deg); transform-origin: center;"/>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-2xl font-bold">20%</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-400">of users enable two-factor authentication</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOC/Security Operations Section -->
+    <section id="soc" class="py-20 px-4 bg-gradient-to-b from-transparent via-indigo-900/20 to-transparent">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4">
+                    <i class="fas fa-shield-virus gradient-text mr-3"></i>
+                    Security Operations Center
+                </h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">
+                    Real-time threat monitoring and security incident management
+                </p>
+            </div>
+            
+            <!-- Live Threat Monitor -->
+            <div class="glass-card p-8 rounded-3xl mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold">
+                        <span class="inline-block w-3 h-3 bg-green-500 rounded-full mr-2 pulse-animation"></span>
+                        Live Threat Monitor
+                    </h3>
+                    <span class="text-sm text-gray-400">Updated: <span id="lastUpdate">Just now</span></span>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-gradient-to-br from-green-500/20 to-green-600/10 p-4 rounded-xl text-center">
+                        <div class="text-3xl font-bold text-green-400" id="threatLow">0</div>
+                        <div class="text-sm text-gray-400">Low Risk</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-yellow-500/20 to-yellow-600/10 p-4 rounded-xl text-center">
+                        <div class="text-3xl font-bold text-yellow-400" id="threatMedium">0</div>
+                        <div class="text-sm text-gray-400">Medium Risk</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-orange-500/20 to-orange-600/10 p-4 rounded-xl text-center">
+                        <div class="text-3xl font-bold text-orange-400" id="threatHigh">0</div>
+                        <div class="text-sm text-gray-400">High Risk</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-red-500/20 to-red-600/10 p-4 rounded-xl text-center">
+                        <div class="text-3xl font-bold text-red-400" id="threatCritical">0</div>
+                        <div class="text-sm text-gray-400">Critical</div>
+                    </div>
+                </div>
+                
+                <!-- Live Activity Feed -->
+                <div class="bg-black/30 rounded-xl p-4 h-64 overflow-hidden">
+                    <div id="activityFeed" class="space-y-2 font-mono text-sm">
+                        <!-- Activity items will be added here by JS -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Security Features -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-2xl flex items-center justify-center">
+                        <i class="fas fa-radar text-3xl"></i>
+                    </div>
+                    <h4 class="font-semibold text-lg mb-2">24/7 Monitoring</h4>
+                    <p class="text-gray-400 text-sm">Continuous surveillance of your digital assets for potential threats.</p>
+                </div>
+                
+                <div class="glass-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-green-500 to-teal-500 rounded-2xl flex items-center justify-center">
+                        <i class="fas fa-bolt text-3xl"></i>
+                    </div>
+                    <h4 class="font-semibold text-lg mb-2">Instant Alerts</h4>
+                    <p class="text-gray-400 text-sm">Get notified immediately when suspicious activity is detected.</p>
+                </div>
+                
+                <div class="glass-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-orange-500 to-red-500 rounded-2xl flex items-center justify-center">
+                        <i class="fas fa-bug-slash text-3xl"></i>
+                    </div>
+                    <h4 class="font-semibold text-lg mb-2">Threat Response</h4>
+                    <p class="text-gray-400 text-sm">Automated response protocols to neutralize threats quickly.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Media & Footer -->
+    <footer class="py-16 px-4 border-t border-white/10">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="md:col-span-1">
+                    <div class="flex items-center gap-3 mb-6">
+                        <svg class="w-10 h-10 shield-icon" viewBox="0 0 100 100">
+                            <defs>
+                                <linearGradient id="footerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#6366f1"/>
+                                    <stop offset="100%" style="stop-color:#a855f7"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M50 5 L90 20 L90 50 C90 75 70 90 50 95 C30 90 10 75 10 50 L10 20 Z" 
+                                  fill="url(#footerGradient)" stroke="white" stroke-width="2"/>
+                            <path d="M35 50 L45 60 L65 40" stroke="white" stroke-width="6" fill="none" 
+                                  stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="text-xl font-bold gradient-text">SecurePass Pro</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-6">Protecting your digital life with advanced password security solutions.</p>
+                    
+                    <!-- Social Icons -->
+                    <div class="flex gap-4">
+                        <a href="#" class="social-icon w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-blue-500 transition">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="social-icon w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-sky-500 transition">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="social-icon w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-pink-500 transition">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="social-icon w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-blue-600 transition">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                        <a href="#" class="social-icon w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-red-500 transition">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                        <a href="#" class="social-icon w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-gray-700 transition">
+                            <i class="fab fa-github"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Product</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Features</a></li>
+                        <li><a href="#" class="hover:text-white transition">Pricing</a></li>
+                        <li><a href="#" class="hover:text-white transition">Security</a></li>
+                        <li><a href="#" class="hover:text-white transition">Enterprise</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Resources</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Blog</a></li>
+                        <li><a href="#" class="hover:text-white transition">Documentation</a></li>
+                        <li><a href="#" class="hover:text-white transition">Help Center</a></li>
+                        <li><a href="#" class="hover:text-white transition">Community</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">About Us</a></li>
+                        <li><a href="#" class="hover:text-white transition">Careers</a></li>
+                        <li><a href="#" class="hover:text-white transition">Press</a></li>
+                        <li><a href="#" class="hover:text-white transition">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-gray-400 text-sm">© 2026 SecurePass Pro. All rights reserved.</p>
+                <div class="flex gap-6 text-sm text-gray-400">
+                    <a href="#" class="hover:text-white transition">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition">Terms of Service</a>
+                    <a href="#" class="hover:text-white transition">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ============================================
+        // PARTICLE BACKGROUND ANIMATION
+        // ============================================
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.cssText = `
+                    position: absolute;
+                    width: ${Math.random() * 4 + 2}px;
+                    height: ${Math.random() * 4 + 2}px;
+                    background: rgba(99, 102, 241, ${Math.random() * 0.5 + 0.2});
+                    border-radius: 50%;
+                    left: ${Math.random() * 100}%;
+                    top: ${Math.random() * 100}%;
+                    animation: float ${Math.random() * 10 + 10}s ease-in-out infinite;
+                    animation-delay: ${Math.random() * 5}s;
+                `;
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // ============================================
+        // ANIMATED STATISTICS
+        // ============================================
+        function animateStats() {
+            const stats = [
+                { el: 'stat1', target: 2547893, suffix: '' },
+                { el: 'stat2', target: 15234, suffix: '' },
+                { el: 'stat3', target: 87, suffix: '%' },
+                { el: 'stat4', target: 156, suffix: '' }
+            ];
+            
+            stats.forEach(stat => {
+                const element = document.getElementById(stat.el);
+                let current = 0;
+                const increment = stat.target / 100;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= stat.target) {
+                        current = stat.target;
+                        clearInterval(timer);
+                    }
+                    element.textContent = Math.floor(current).toLocaleString() + stat.suffix;
+                }, 20);
+            });
+        }
+
+        // Trigger stats animation when section is in view
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateStats();
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        document.querySelector('.grid.grid-cols-2').addEventListener('animationend', () => {}, { once: true });
+        observer.observe(document.querySelector('.grid.grid-cols-2'));
+        
+        // ============================================
+        // SECURITY SCORE ANIMATION
+        // ============================================
+        function animateSecurityScore() {
+            const circle = document.getElementById('scoreCircle');
+            const scoreValue = document.getElementById('scoreValue');
+            const targetScore = 78;
+            const circumference = 2 * Math.PI * 80;
+            
+            let currentScore = 0;
+            const timer = setInterval(() => {
+                currentScore++;
+                if (currentScore >= targetScore) {
+                    currentScore = targetScore;
+                    clearInterval(timer);
+                }
+                scoreValue.textContent = currentScore;
+                const offset = circumference - (currentScore / 100) * circumference;
+                circle.style.strokeDashoffset = offset;
+            }, 30);
+        }
+
+        const dashboardObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateSecurityScore();
+                    dashboardObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+        
+        dashboardObserver.observe(document.getElementById('dashboard'));
+
+        // ============================================
+        // PASSWORD ANALYZER
+        // ============================================
+        const passwordInput = document.getElementById('passwordInput');
+        const togglePassword = document.getElementById('togglePassword');
+        const strengthBar = document.getElementById('strengthBar');
+        const strengthText = document.getElementById('strengthText');
+        const crackTime = document.getElementById('crackTime');
+        
+        const commonPasswords = ['password', '123456', 'qwerty', 'admin', 'letmein', 'welcome', 'monkey', 'dragon', 'master', 'abc123'];
+        
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.type === 'password' ? 'text' : 'password';
+            passwordInput.type = type;
+            togglePassword.innerHTML = type === 'password' 
+                ? '<i class="fas fa-eye text-gray-400 text-xl"></i>' 
+                : '<i class="fas fa-eye-slash text-gray-400 text-xl"></i>';
+        });
+        
+        passwordInput.addEventListener('input', analyzePassword);
+        
+        function analyzePassword() {
+            const password = passwordInput.value;
+            let score = 0;
+            let checks = {
+                length: password.length >= 12,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                numbers: /[0-9]/.test(password),
+                special: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password),
+                common: !commonPasswords.includes(password.toLowerCase())
+            };
+            
+            // Update criteria UI
+            Object.keys(checks).forEach(key => {
+                const element = document.getElementById(`criteria-${key}`);
+                if (checks[key]) {
+                    element.classList.remove('invalid');
+                    element.classList.add('valid');
+                    element.querySelector('i').className = 'fas fa-check-circle text-sm';
+                    score += 16.67;
+                } else {
+                    element.classList.remove('valid');
+                    element.classList.add('invalid');
+                    element.querySelector('i').className = 'fas fa-circle text-xs';
+                }
+            });
+            
+            // Bonus for extra length
+            if (password.length > 16) score += 10;
+            if (password.length > 20) score += 10;
+            
+            score = Math.min(100, score);
+            
+            // Update strength bar
+            let color, text;
+            if (score < 20) {
+                color = '#ef4444';
+                text = 'Very Weak';
+            } else if (score < 40) {
+                color = '#f97316';
+                text = 'Weak';
+            } else if (score < 60) {
+                color = '#eab308';
+                text = 'Medium';
+            } else if (score < 80) {
+                color = '#22c55e';
+                text = 'Strong';
+            } else {
+                color = '#6366f1';
+                text = 'Very Strong';
+            }
+            
+            strengthBar.style.width = score + '%';
+            strengthBar.style.background = `linear-gradient(90deg, ${color}, ${color}dd)`;
+            strengthText.textContent = text;
+            strengthText.style.color = color;
+            
+            // Calculate crack time
+            crackTime.textContent = calculateCrackTime(password);
+        }
+        
+        function calculateCrackTime(password) {
+            if (!password) return '---';
+            
+            let charsetSize = 0;
+            if (/[a-z]/.test(password)) charsetSize += 26;
+            if (/[A-Z]/.test(password)) charsetSize += 26;
+            if (/[0-9]/.test(password)) charsetSize += 10;
+            if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) charsetSize += 32;
+            
+            const combinations = Math.pow(charsetSize, password.length);
+            const guessesPerSecond = 10000000000; // 10 billion
+            const seconds = combinations / guessesPerSecond;
+            
+            if (seconds < 1) return 'Instantly';
+            if (seconds < 60) return Math.round(seconds) + ' seconds';
+            if (seconds < 3600) return Math.round(seconds / 60) + ' minutes';
+            if (seconds < 86400) return Math.round(seconds / 3600) + ' hours';
+            if (seconds < 2592000) return Math.round(seconds / 86400) + ' days';
+            if (seconds < 31536000) return Math.round(seconds / 2592000) + ' months';
+            if (seconds < 3153600000) return Math.round(seconds / 31536000) + ' years';
+            if (seconds < 31536000000) return Math.round(seconds / 31536000) + ' centuries';
+            return 'Millions of years';
+        }
+
+        // ============================================
+        // PASSWORD GENERATOR
+        // ============================================
+        const generateBtn = document.getElementById('generateBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const generatedPassword = document.getElementById('generatedPassword');
+        const genPasswordText = document.getElementById('genPasswordText');
+        const passwordLength = document.getElementById('passwordLength');
+        const lengthValue = document.getElementById('lengthValue');
+        const copyNotification = document.getElementById('copyNotification');
+        
+        passwordLength.addEventListener('input', () => {
+            lengthValue.textContent = passwordLength.value;
+        });
+        
+        generateBtn.addEventListener('click', generatePassword);
+        
+        function generatePassword() {
+            let charset = '';
+            if (document.getElementById('genUppercase').checked) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            if (document.getElementById('genLowercase').checked) charset += 'abcdefghijklmnopqrstuvwxyz';
+            if (document.getElementById('genNumbers').checked) charset += '0123456789';
+            if (document.getElementById('genSpecial').checked) charset += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+            
+            if (!charset) {
+                charset = 'abcdefghijklmnopqrstuvwxyz';
+            }
+            
+            const length = parseInt(passwordLength.value);
+            let password = '';
+            
+            for (let i = 0; i < length; i++) {
+                password += charset.charAt(Math.floor(Math.random() * charset.length));
+            }
+            
+            genPasswordText.textContent = password;
+            generatedPassword.classList.remove('hidden');
+            
+            // Auto-fill the analyzer
+            passwordInput.value = password;
+            analyzePassword();
+        }
+        
+        copyBtn.addEventListener('click', copyPassword);
+        generatedPassword.addEventListener('click', copyPassword);
+        
+        function copyPassword() {
+            const password = genPasswordText.textContent;
+            if (password) {
+                navigator.clipboard.writeText(password).then(() => {
+                    copyNotification.classList.remove('hidden');
+                    setTimeout(() => {
+                        copyNotification.classList.add('hidden');
+                    }, 2000);
+                });
+            }
+        }
+
+        // ============================================
+        // TIPS CAROUSEL
+        // ============================================
+        let currentTip = 0;
+        const tipsSlider = document.getElementById('tipsSlider');
+        const tipDots = document.querySelectorAll('.tip-dot');
+        
+        function showTip(index) {
+            currentTip = index;
+            tipsSlider.style.transform = `translateX(-${index * 100}%)`;
+            tipDots.forEach((dot, i) => {
+                dot.classList.toggle('bg-indigo-500', i === index);
+                dot.classList.toggle('bg-white/30', i !== index);
+            });
+        }
+        
+        tipDots.forEach((dot, index) => {
+            dot.addEventListener('click', () => showTip(index));
+        });
+        
+        // Auto-rotate tips
+        setInterval(() => {
+            showTip((currentTip + 1) % 4);
+        }, 5000);
+
+        // ============================================
+        // LIVE THREAT MONITOR (SOC)
+        // ============================================
+        const activityFeed = document.getElementById('activityFeed');
+        const threatTypes = ['login_attempt', 'password_change', 'new_device', 'suspicious_activity', 'breach_check'];
+        const locations = ['New York, USA', 'London, UK', 'Tokyo, Japan', 'Sydney, Australia', 'Berlin, Germany', 'Toronto, Canada'];
+        
+        function generateActivity() {
+            const type = threatTypes[Math.floor(Math.random() * threatTypes.length)];
+            const location = locations[Math.floor(Math.random() * locations.length)];
+            const time = new Date().toLocaleTimeString();
+            
+            let icon, color, message;
+            
+            switch(type) {
+                case 'login_attempt':
+                    icon = 'fa-key';
+                    color = 'text-blue-400';
+                    message = `Login attempt detected from ${location}`;
+                    break;
+                case 'password_change':
+                    icon = 'fa-lock';
+                    color = 'text-green-400';
+                    message = `Password successfully changed - ${location}`;
+                    break;
+                case 'new_device':
+                    icon = 'fa-mobile';
+                    color = 'text-yellow-400';
+                    message = `New device registered from ${location}`;
+                    break;
+                case 'suspicious_activity':
+                    icon = 'fa-triangle-exclamation';
+                    color = 'text-orange-400';
+                    message = `Suspicious activity blocked - ${location}`;
+                    break;
+                case 'breach_check':
+                    icon = 'fa-shield-check';
+                    color = 'text-purple-400';
+                    message = `Breach database scan completed - All clear`;
+                    break;
+            }
+            
+            const activityItem = document.createElement('div');
+            activityItem.className = 'flex items-center gap-3 animate-pulse';
+            activityItem.innerHTML = `
+                <span class="text-gray-500">[${time}]</span>
+                <i class="fas ${icon} ${color}"></i>
+                <span class="${color}">${message}</span>
+            `;
+            
+            activityFeed.insertBefore(activityItem, activityFeed.firstChild);
+            
+            // Keep only last 10 items
+            while (activityFeed.children.length > 10) {
+                activityFeed.removeChild(activityFeed.lastChild);
+            }
+            
+            // Update last update time
+            document.getElementById('lastUpdate').textContent = 'Just now';
+        }
+        
+        // Update threat counters
+        function updateThreatCounters() {
+            document.getElementById('threatLow').textContent = Math.floor(Math.random() * 20) + 10;
+            document.getElementById('threatMedium').textContent = Math.floor(Math.random() * 10) + 5;
+            document.getElementById('threatHigh').textContent = Math.floor(Math.random() * 5) + 1;
+            document.getElementById('threatCritical').textContent = Math.floor(Math.random() * 2);
+        }
+        
+        // Initial activities
+        for (let i = 0; i < 5; i++) {
+            generateActivity();
+        }
+        updateThreatCounters();
+        
+        // Live updates
+        setInterval(generateActivity, 3000);
+        setInterval(updateThreatCounters, 10000);
+
+        // ============================================
+        // MOBILE MENU
+        // ============================================
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileNav = document.getElementById('mobileNav');
+        
+        mobileMenu.addEventListener('click', () => {
+            mobileNav.classList.remove('hidden');
+        });
+        
+        function closeMobileMenu() {
+            mobileNav.classList.add('hidden');
+        }
+
+        // ============================================
+        // SMOOTH SCROLL
+        // ============================================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // ============================================
+        // INITIAL ANIMATION TRIGGER
+        // ============================================
+        window.addEventListener('load', () => {
+            setTimeout(animateStats, 500);
+        });
+    </script>
+</body>
+</html>
